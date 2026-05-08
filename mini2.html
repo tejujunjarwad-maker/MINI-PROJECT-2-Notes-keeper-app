@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Notes Keeper App</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f4f4f4;
+}
+
+.hidden {
+  display: none;
+}
+
+input, textarea {
+  width: 250px;
+  padding: 10px;
+  margin: 5px;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+#notesContainer {
+  margin-top: 20px;
+}
+
+.note {
+  background: white;
+  padding: 10px;
+  margin: 10px auto;
+  width: 300px;
+  border-radius: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- Login Section -->
+<div id="loginSection">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Enter username">
+  <input type="password" id="password" placeholder="Enter password">
+  <br>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- App Section -->
+<div id="appSection" class="hidden">
+  <h2>Notes Keeper</h2>
+
+  <!-- Create Notes -->
+  <input type="text" id="noteTitle" placeholder="Note Title"><br>
+  <textarea id="noteContent" placeholder="Write your note..."></textarea><br>
+  <button onclick="addNote()">Add Note</button>
+
+  <!-- Search -->
+  <br>
+  <input type="text" id="searchBox" placeholder="Search notes..." onkeyup="searchNotes()">
+
+  <!-- Notes Display -->
+  <div id="notesContainer"></div>
+
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+// LOGIN
+function login() {
+  let user = document.getElementById("username").value;
+  let pass = document.getElementById("password").value;
+
+  if (user && pass) {
+    localStorage.setItem("user", user);
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    displayNotes();
+  } else {
+    alert("Enter valid details");
+  }
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+// ADD NOTE
+function addNote() {
+  let title = document.getElementById("noteTitle").value;
+  let content = document.getElementById("noteContent").value;
+
+  if (title && content) {
+    notes.push({ title, content });
+    localStorage.setItem("notes", JSON.stringify(notes));
+    displayNotes();
+
+    document.getElementById("noteTitle").value = "";
+    document.getElementById("noteContent").value = "";
+  }
+}
+
+// DISPLAY NOTES
+function displayNotes(filteredNotes = notes) {
+  let container = document.getElementById("notesContainer");
+  container.innerHTML = "";
+
+  filteredNotes.forEach((note, index) => {
+    container.innerHTML += `
+      <div class="note">
+        <h3>${note.title}</h3>
+        <p>${note.content}</p>
+        <button onclick="editNote(${index})">Edit</button>
+        <button onclick="deleteNote(${index})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+// DELETE NOTE
+function deleteNote(index) {
+  notes.splice(index, 1);
+  localStorage.setItem("notes", JSON.stringify(notes));
+  displayNotes();
+}
+
+// EDIT NOTE
+function editNote(index) {
+  let newTitle = prompt("Edit title:", notes[index].title);
+  let newContent = prompt("Edit content:", notes[index].content);
+
+  if (newTitle && newContent) {
+    notes[index] = { title: newTitle, content: newContent };
+    localStorage.setItem("notes", JSON.stringify(notes));
+    displayNotes();
+  }
+}
+
+// SEARCH NOTES
+function searchNotes() {
+  let keyword = document.getElementById("searchBox").value.toLowerCase();
+
+  let filtered = notes.filter(note =>
+    note.title.toLowerCase().includes(keyword) ||
+    note.content.toLowerCase().includes(keyword)
+  );
+
+  displayNotes(filtered);
+}
+
+// AUTO LOGIN
+window.onload = function () {
+  if (localStorage.getItem("user")) {
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    displayNotes();
+  }
+};
+</script>
+
+</body>
+</html>
